@@ -28,6 +28,11 @@ class SalaryController extends Controller
     $month = now()->format('Y-m'); // 2025-06
 
     $userDetail = UserDetail::where('email', $user->email)->first();
+    if (!$userDetail) {
+        // Salary details have not been entered yet.
+        return redirect()->route('users.create');
+    }
+
     $attendances = Attendance::where('user_detail_id', $userDetail->id)->get()->keyBy('date');
 
     $calculatedSalaryData = $attendanceController->computeSalary($userDetail, $attendances, $month);
@@ -90,10 +95,6 @@ class SalaryController extends Controller
     {
         $expense = Expense::findOrFail($id);
         $salary = Salary::findOrFail($expense->salary_id);
-
-        $salary->total_expenses -= $expense->amount;
-        $salary->net_salary = $salary->credited_salary - $salary->total_expenses;
-        $salary->save();
 
         $expense->delete();
 
