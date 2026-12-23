@@ -91,10 +91,6 @@ class SalaryController extends Controller
         $expense = Expense::findOrFail($id);
         $salary = Salary::findOrFail($expense->salary_id);
 
-        $salary->total_expenses -= $expense->amount;
-        $salary->net_salary = $salary->credited_salary - $salary->total_expenses;
-        $salary->save();
-
         $expense->delete();
 
         return redirect()->route('salary.manage', $salary->id)->with('success', 'Expense deleted.');
